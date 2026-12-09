@@ -1,0 +1,42 @@
+.github/workflows/build-mod.yml
+name: Build Media Women mod
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Extract source archive
+        run: |
+          mkdir source
+          unzip -q media-women-updated-source.zip -d source
+
+      - name: Build project
+        working-directory: source
+        run: |
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+            ./gradlew build
+          else
+            gradle build
+          fi
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: media-women-mod
+          path: source/build/libs/*.jar
+          if-no-files-found: error
